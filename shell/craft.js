@@ -30,12 +30,15 @@
     for (const type of ['keydown', 'keyup'])
       target.dispatchEvent(new KeyboardEvent(type, {key: k, code, bubbles: true, cancelable: true, ...mods}));
   }
-  async function download(url, name) {
+  async function download(url, name, given) {
     if (downloading) return message('Ya hay un guardado en curso.');
     downloading = true; let begun = false;
     try {
-      if (!/^(blob:|data:|https:\/\/[a-z-]+\.local\/)/.test(url)) throw new Error('Origen de descarga no permitido');
-      const blob = await (await fetch(url)).blob();
+      let blob = given;
+      if (!blob) {
+        if (!/^(blob:|data:|https:\/\/[a-z-]+\.local\/)/.test(url)) throw new Error('Origen de descarga no permitido');
+        blob = await (await fetch(url)).blob();
+      }
       if (blob.size > 256 * 1024 * 1024) throw new Error('Archivo mayor de 256 MiB');
       if (!window.AndroidCraft) throw new Error('El guardado requiere la app Android');
       if (!AndroidCraft.beginDownload(name || 'archivo')) return;
@@ -49,6 +52,43 @@
     } catch (e) { if (begun) AndroidCraft.cancelDownload(); message(String(e)); }
     finally { downloading = false; }
   }
+  // File System Access API: el WebView de Android no la trae. Guardar = selector «crear documento» de Android.
+  if (!window.showSaveFilePicker) window.showSaveFilePicker = async (opts = {}) => {
+    const name = opts.suggestedName || 'archivo';
+    let parts = [];
+    return {kind: 'file', name,
+      queryPermission: async () => 'granted', requestPermission: async () => 'granted',
+      getFile: async () => new File(parts, name),
+      createWritable: async () => ({
+        write: async d => {
+          if (d && typeof d === 'object' && 'type' in d && !(d instanceof Blob)) {
+            if (d.type === 'truncate') { if (!d.size) parts = []; return; }
+            if (d.type !== 'write') return;
+            d = d.data;
+          }
+          parts.push(d instanceof Blob ? d : new Blob([d]));
+        },
+        seek: async () => {}, truncate: async n => { if (!n) parts = []; },
+        abort: async () => { parts = []; },
+        close: async () => { await download(null, name, new Blob(parts)); }
+      })};
+  };
+  // Abrir con el selector de Android vía <input type=file>.
+  if (!window.showOpenFilePicker) window.showOpenFilePicker = (opts = {}) => new Promise((resolve, reject) => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.multiple = !!opts.multiple; input.style.display = 'none';
+    const acc = [];
+    for (const ty of opts.types || []) for (const [mime, exts] of Object.entries(ty.accept || {})) acc.push(mime, ...[].concat(exts));
+    if (acc.length) input.accept = acc.join(',');
+    input.onchange = () => {
+      const files = [...input.files]; input.remove();
+      if (!files.length) return reject(new DOMException('Cancelado', 'AbortError'));
+      resolve(files.map(f => ({kind: 'file', name: f.name, getFile: async () => f,
+        queryPermission: async () => 'granted', requestPermission: async () => 'granted'})));
+    };
+    input.oncancel = () => { input.remove(); reject(new DOMException('Cancelado', 'AbortError')); };
+    document.body.appendChild(input); input.click();
+  });
   const anchorClick = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {
     if (this.hasAttribute('download')) { void download(this.href, this.download); return; }

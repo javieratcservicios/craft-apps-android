@@ -25,7 +25,7 @@ El `.wasm` y el JavaScript oficiales **no se modifican**. Solo se agregan dos sc
 | Archivo | Qué hace |
 |---|---|
 | `shell/shaders.js` | Parche para GPUs **Mali** (ver abajo). Sin él, las apps que dibujan con WebGL se ven rotas. |
-| `shell/craft.js` | Botón **⌨** con atajos (Esc, Deshacer, Rehacer, Abrir, Guardar, Copiar, Pegar, teclado en pantalla). Guardar abre el selector de Android, Atrás cierra ventanas y hay ventanas propias en lugar de las del navegador. |
+| `shell/craft.js` | Abrir y guardar con los selectores de Android: rellena `showSaveFilePicker` y `showOpenFilePicker` (File System Access API), que el WebView no trae y que PdfCraft, GridCraft, WordCraft, VectorCraft y FilmCraft necesitan para guardar o abrir. Además, botón **⌨** con atajos (Esc, Deshacer, Rehacer, Abrir, Guardar, Copiar, Pegar, teclado en pantalla). Guardar abre el selector de Android, Atrás cierra ventanas y hay ventanas propias en lugar de las del navegador. |
 
 ## El problema de Mali
 Las apps usan wgpu con el backend GL (WebGL2). El GLSL ES que genera naga declara arreglos
