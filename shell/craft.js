@@ -52,8 +52,9 @@
     } catch (e) { if (begun) AndroidCraft.cancelDownload(); message(String(e)); }
     finally { downloading = false; }
   }
-  // File System Access API: el WebView de Android no la trae. Guardar = selector «crear documento» de Android.
-  if (!window.showSaveFilePicker) window.showSaveFilePicker = async (opts = {}) => {
+  // File System Access API. Guardar = selector «crear documento» de Android.
+  // Siempre la nuestra: la nativa del WebView pasa por onShowFileChooser y termina en el selector de «abrir».
+  window.showSaveFilePicker = async (opts = {}) => {
     const name = opts.suggestedName || 'archivo';
     let parts = [];
     return {kind: 'file', name,
