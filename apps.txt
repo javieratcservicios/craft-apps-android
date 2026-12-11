@@ -1,0 +1,16 @@
+# id            Etiqueta       versión   (id = repo de github.com/storytold)
+filmcraft       FilmCraft      0.21.1
+effectcraft     EffectCraft    0.26.0
+vectorcraft     VectorCraft    0.25.3
+figcraft        FigCraft       0.20.0
+designcraft     DesignCraft    0.22.0
+wordcraft       WordCraft      0.21.0
+gridcraft       GridCraft      0.20.0
+deckcraft       DeckCraft      0.20.0
+pdfcraft        PdfCraft       0.23.2
+lightcraft      LightCraft     0.22.0
+texturecraft    TextureCraft   0.7.3
+materialcraft   MaterialCraft  0.5.0
+soundcraft      SoundCraft     0.21.0
+cadcraft        CADCraft       0.21.0
+photocraft      PhotoCraft     0.24.6

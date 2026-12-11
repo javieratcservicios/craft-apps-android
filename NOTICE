@@ -1,0 +1,11 @@
+Este repositorio contiene solo la receta (scripts y la plantilla del contenedor Android).
+No incluye ninguna app ni APK compilado.
+
+Las apps (FilmCraft, PhotoCraft, CADCraft, WordCraft, etc.) son de ArtCraft / storytold
+(https://github.com/storytold), con licencia MIT OR Apache-2.0. descargar.sh baja sus versiones
+web oficiales de los releases de GitHub y verifica su SHA256; cada zip trae sus propios
+LICENSE, NOTICE y atribuciones, que se copian intactos dentro del APK.
+
+Los nombres de las apps y de ArtCraft son de sus dueños. Este proyecto no está afiliado ni
+respaldado por ellos. Los APK que compiles son para tu uso personal; no los redistribuyas
+con esos nombres.
